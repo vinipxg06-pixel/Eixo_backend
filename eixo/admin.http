@@ -1,0 +1,48 @@
+@api = http://localhost:8082
+@chaveAdmin = {{$dotenv ADMIN_CHAVE}}
+
+### Listar todas as oficinas
+GET {{api}}/oficinas
+X-Chave-Admin: {{chaveAdmin}}
+
+### Criar oficina (CNPJ: 14 números | telefone com DDD: 10 ou 11 números)
+POST {{api}}/oficinas
+X-Chave-Admin: {{chaveAdmin}}
+Content-Type: application/json
+
+{
+  "nomeOficina": "Oficina do João",
+  "cnpj": "12345678000199",
+  "email": "contato@oficinajoao.com",
+  "telefone": "47999998888"
+}
+
+### Criar usuário na oficina 1 (troque o 1 pelo oficinaId que voltou acima)
+# A senha é pedida na hora do envio, para não ficar gravada neste arquivo.
+# Senha: mínimo 8 caracteres, 1 maiúscula, 1 número e 1 caractere especial
+# @prompt password Senha do novo usuário
+POST {{api}}/oficinas/1/usuarios
+X-Chave-Admin: {{chaveAdmin}}
+Content-Type: application/json
+
+{
+  "nomeUsuario": "João",
+  "email": "joao@oficinajoao.com",
+  "senha": "{{password}}"
+}
+
+### Testar o login desse usuário
+# @prompt password Senha do usuário
+POST {{api}}/usuarios/login
+Content-Type: application/json
+
+{
+  "email": "joao@oficinajoao.com",
+  "senha": "{{password}}"
+}
+
+### Apagar uma oficina (CUIDADO: confira o id antes de enviar)
+# O id é pedido na hora do envio, para um clique sem querer não apagar nada.
+# @prompt oficinaId Id da oficina que será APAGADA
+DELETE {{api}}/oficinas/{{oficinaId}}
+X-Chave-Admin: {{chaveAdmin}}

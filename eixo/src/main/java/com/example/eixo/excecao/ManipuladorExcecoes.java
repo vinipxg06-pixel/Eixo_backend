@@ -195,4 +195,11 @@ public class ManipuladorExcecoes {
                 "Ocorreu um erro inesperado. Tente novamente", request.getRequestURI());
         return ResponseEntity.status(status).body(erro);
     }
+
+    @ExceptionHandler(MuitasTentativasLogin.class)
+    public ResponseEntity<ErroPadrao> muitasTentativas(MuitasTentativasLogin excecao, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.TOO_MANY_REQUESTS;
+        ErroPadrao erro = new ErroPadrao(Instant.now(), status.value(), "Muitas tentativas", excecao.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(status).header("Retry-After", "900").body(erro);
+    }
 }

@@ -60,3 +60,5 @@ replay_pid*
 
 ### Variáveis de ambiente locais ###
 .env
+
+http-client.private.env.json

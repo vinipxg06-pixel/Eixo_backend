@@ -1,7 +1,6 @@
 package com.example.eixo.usuarios.mapper;
 
 import com.example.eixo.config.MapStructConfig;
-import com.example.eixo.usuarios.api.dto.LoginResponse;
 import com.example.eixo.usuarios.api.dto.UsuarioRequest;
 import com.example.eixo.usuarios.api.dto.UsuarioResponse;
 import com.example.eixo.usuarios.model.Usuario;
@@ -21,7 +20,4 @@ public interface UsuarioMapper {
 
     @Mapping(target = "oficinaId", source = "oficina.oficinaId")
     UsuarioResponse paraResposta(Usuario usuario);
-
-    @Mapping(target = "oficinaId", source = "oficina.oficinaId")
-    LoginResponse paraRespostaLogin(Usuario usuario);
 }
