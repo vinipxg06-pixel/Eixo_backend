@@ -14,6 +14,9 @@ import com.example.eixo.usuarios.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.example.eixo.seguranca.LimitarTentativaLogin;
+import com.example.eixo.seguranca.TokenService;
+import java.util.Locale;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +29,8 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final OficinaService oficinaService;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+    private final LimitarTentativaLogin limitadorTentativas;
 
     public Usuario buscarEntidade(Long id, Long oficinaId){
         return usuarioRepository.findByIdUsuarioAndOficina_OficinaId(id, oficinaId).orElseThrow(() -> new RecursoNaoEncontrado("Usuário com Id: " + id + " não encontrado"));
@@ -43,17 +48,25 @@ public class UsuarioService {
         return usuarioResponseList;
     }
 
-    public LoginResponse login(LoginRequest loginRequest){
-        Usuario usuario = usuarioRepository.findByEmail(loginRequest.email()).orElseThrow(() -> new RecursoNaoEncontrado("Usuário não encontrado"));
-        if(!senhaConfere(loginRequest.senha(), usuario.getSenha())) {
-            throw new CredenciaisInvalidas("Senha incorreta");
+    public LoginResponse login(LoginRequest loginRequest, String ip) {
+        String chaveEmail = "email:" + loginRequest.email().trim().toLowerCase(Locale.ROOT);
+        String chaveIp = "ip:" + ip;
+        limitadorTentativas.verificar(chaveEmail, 5);
+        limitadorTentativas.verificar(chaveIp, 20);
+
+        Usuario usuario = usuarioRepository.findByEmail(loginRequest.email()).orElse(null);
+        if (usuario == null || !senhaConfere(loginRequest.senha(), usuario.getSenha())) {
+            limitadorTentativas.registrarFalha(chaveEmail);
+            limitadorTentativas.registrarFalha(chaveIp);
+            throw new CredenciaisInvalidas("E-mail ou senha inválidos");
         }
-        if(usuario.getUsuarioStatus() != UsuarioStatus.Ativo){
+        if (usuario.getUsuarioStatus() != UsuarioStatus.Ativo) {
             throw new UsuarioInativo("Usuário inativo");
         }
-        LoginResponse loginResponse = usuarioMapper.paraRespostaLogin(usuario);
 
-        return loginResponse;
+        limitadorTentativas.limpar(chaveEmail);
+        String token = tokenService.gerarToken(usuario);
+        return new LoginResponse(token, usuario.getOficina().getOficinaId());
     }
 
     public UsuarioResponse atualizar(UsuarioUpdateRequest usuarioUpdateRequest, Long id, Long oficinaId){

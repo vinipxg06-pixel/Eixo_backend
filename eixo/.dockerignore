@@ -1,0 +1,6 @@
+.env
+http-client.private.env.json
+build
+.gradle
+.idea
+*.iml
